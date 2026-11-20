@@ -488,6 +488,22 @@ $panel-heading-color: #eee
     &.mobile-fullscreen
       height: 85%
 
+    // keep FeatureInfo popups inside the viewport, leaving room for autoPan margin and arrow
+    #get-featureinfo-popup, .anol-popup.featureinfo-popup
+      // the popup element carries an inline 0px size, which overflow: auto would clip to
+      width: auto !important
+      height: auto !important
+      max-width: calc(100vw - 40px)
+      max-height: calc(100dvh - 80px)
+      overflow: auto
+      .anol-popup-content
+        white-space: normal
+        // a percentage max-width would let the shrink-to-fit popup collapse around the iframe,
+        // so subtract the popup's width limit and horizontal padding (15px + 20px) instead
+        iframe
+          display: block
+          max-width: calc(100vw - 75px)
+
 .anol-attribution
   z-index: 10
   button.anol-info-white
