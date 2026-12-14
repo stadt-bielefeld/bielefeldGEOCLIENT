@@ -69,6 +69,8 @@
 <li class="toctree-l3"><a class="reference internal" href="#featureinfo"><code class="docutils literal notranslate"><span class="pre">featureinfo</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#legend"><code class="docutils literal notranslate"><span class="pre">legend</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#searchconfig"><code class="docutils literal notranslate"><span class="pre">searchConfig</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#timeseries"><code class="docutils literal notranslate"><span class="pre">timeSeries</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#viewportfilter"><code class="docutils literal notranslate"><span class="pre">viewportFilter</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#printtilesize"><code class="docutils literal notranslate"><span class="pre">printTileSize</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#style"><code class="docutils literal notranslate"><span class="pre">style</span></code></a></li>
 </ul>
@@ -276,6 +278,101 @@ auf <cite>true</cite> festgelegt werden, ob Nutzer im GML enthaltene Layer in di
 <section id="searchconfig">
 <h3><code class="docutils literal notranslate"><span class="pre">searchConfig</span></code><a class="headerlink" href="#searchconfig" title="Link to this heading"></a></h3>
 <p>Pro Layer kann auch eine eigene Suche definiert werden,</p>
+</section>
+<section id="timeseries">
+<h3><code class="docutils literal notranslate"><span class="pre">timeSeries</span></code><a class="headerlink" href="#timeseries" title="Link to this heading"></a></h3>
+<p>Kennzeichnet den Layer als Zeitreihe. In der Layerliste erscheint darunter eine Zeile mit
+dem Zeitpunkt der aktuell dargestellten Daten - also dem jüngsten <cite>phenomenonTime</cite> der
+geladenen Messwerte, nicht der angefragten Fenstergrenze. Über diese Zeile lässt sich ein
+Dialog zur Zeitauswahl öffnen. Alle Zeitangaben werden in UTC interpretiert und angezeigt.</p>
+<p>Damit die Auswahl Wirkung zeigt, muss die Abfrage einen der Platzhalter enthalten (siehe
+<cite>sensorthings</cite>). Fehlt der Platzhalter, wird beim Laden eine Warnung in der Browser-Konsole
+ausgegeben.</p>
+<dl>
+<dt>granularity</dt><dd><p>Pflichtangabe. Größe eines Zeitfensters als einteilige ISO-8601-Dauer, also eine Einheit
+mit einem Vielfachen: <cite>PT10M</cite>, <cite>PT1H</cite>, <cite>P1D</cite>, <cite>P1W</cite>, <cite>P1M</cite>, <cite>P1Y</cite>. Zusammengesetzte
+Dauern wie <cite>P1DT2H</cite> sind nicht zulässig. Zu beachten ist der Unterschied zwischen <cite>PT1M</cite>
+(Minute) und <cite>P1M</cite> (Monat) - das <cite>T</cite> unterscheidet beide.</p>
+<p>Alternativ sind die Wörter <cite>minute</cite>, <cite>hour</cite>, <cite>day</cite>, <cite>week</cite>, <cite>month</cite> und <cite>year</cite> erlaubt,
+die jeweils dem einfachen Vielfachen entsprechen.</p>
+<p>Die Fenster werden am Beginn der übergeordneten Einheit ausgerichtet und dann in
+Schritten des Vielfachen gesetzt: <cite>PT10M</cite> also bei :00, :10, :20 … innerhalb der
+Stunde, <cite>PT6H</cite> bei 00/06/12/18 innerhalb des Tages, <cite>P&lt;n&gt;M</cite> ab Januar, <cite>P1W</cite> auf den
+Montag der ISO-Woche. Teilt das Vielfache die übergeordnete Einheit nicht glatt
+(z. B. <cite>PT7M</cite>), ist das letzte Fenster jeder Einheit kürzer; in diesem Fall wird eine
+Warnung ausgegeben.</p>
+</dd>
+<dt>mode</dt><dd><p><cite>instant</cite> (Standard) für einen einzelnen Zeitpunkt oder <cite>range</cite> für einen Von-Bis-Bereich.
+Bei <cite>range</cite> zeigt der Dialog zwei Auswahlfelder.</p>
+</dd>
+<dt>default</dt><dd><p>Beim Start ausgewählter Zeitpunkt. Mögliche Werte: <cite>latest</cite> (Standard, keine
+Zeitfilterung - es wird der jeweils aktuellste Wert geladen), <cite>now</cite>, ein ISO-Zeitstempel
+oder ein relativer Versatz wie <cite>-1h</cite>, <cite>-30m</cite>, <cite>-7d</cite>.</p>
+<p>Bei <cite>mode: range</cite> zusätzlich <cite>start/end</cite>, wobei beide Seiten wie ein einzelner Wert
+angegeben werden, z. B. <cite>-7d/now</cite>, <cite>-2d/-1d</cite> oder
+<cite>2026-08-01T00:00Z/2026-09-01T00:00Z</cite>. Der Bereich reicht vom Fenster des Starts bis
+einschließlich des Fensters, in das das Ende fällt; liegt das Ende genau auf einer
+Fenstergrenze, ist es exklusiv. <cite>latest</cite> ist als Seite eines Bereichs nicht erlaubt.
+Ein einzelner Wert bei <cite>mode: range</cite> wählt nur ein Fenster.</p>
+</dd>
+<dt>min, max</dt><dd><p>Optionale Grenzen der Auswahl als ISO-Zeitstempel oder relativer Versatz. Sie
+schränken den aus den Daten ermittelten Zeitraum weiter ein, erweitern ihn aber nie
+über das hinaus, was tatsächlich vorhanden ist.</p>
+</dd>
+<dt>aggregate</dt><dd><p>Ein Wert oder eine Liste aus <cite>count</cite>, <cite>sum</cite>, <cite>mean</cite>, <cite>min</cite>, <cite>max</cite>. Jeder wird über
+die numerischen <cite>result</cite>-Werte der geladenen <cite>Observations</cite> eines Datastreams
+berechnet und als Eigenschaft <cite>Observations.&lt;name&gt;</cite> an das Feature geschrieben,
+z. B. <cite>Observations.sum</cite>. Stil und Featureinfo lesen sie wie jede andere
+Eigenschaft:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">timeSeries</span><span class="p">:</span>
+  <span class="n">granularity</span><span class="p">:</span> <span class="n">PT1H</span>
+  <span class="n">mode</span><span class="p">:</span> <span class="nb">range</span>
+  <span class="n">aggregate</span><span class="p">:</span> <span class="p">[</span><span class="nb">sum</span><span class="p">,</span> <span class="n">count</span><span class="p">]</span>
+<span class="n">style</span><span class="p">:</span>
+  <span class="o">-</span> <span class="n">style</span><span class="p">:</span>
+      <span class="n">text</span><span class="o">-</span><span class="n">value</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;to-string&#39;</span><span class="p">,</span> <span class="p">[</span><span class="s1">&#39;get&#39;</span><span class="p">,</span> <span class="s1">&#39;Observations.sum&#39;</span><span class="p">]]</span>
+</pre></div>
+</div>
+<p>Ohne <cite>aggregate</cite> liefert <cite>Observations.0.result</cite> nur die jeweils neueste Messung des
+Fensters - bei <cite>mode: range</cite> also nicht die Summe des Bereichs. Liegen keine
+numerischen Werte vor, wird nur <cite>count</cite> (als 0) geschrieben; die übrigen Schlüssel
+fehlen, so dass <cite>[‚has‘, ‚Observations.sum‘]</cite> wie bei fehlender Messung <cite>false</cite> ist.</p>
+<p>Die Aggregate umfassen nur die vom Dienst gelieferten Observations. Ist deren Zahl
+durch <cite>$top</cite> im <cite>expand</cite> begrenzt (der Dienst meldet das mit einem
+<cite>Observations&#64;iot.nextLink</cite>), decken sie nur einen Teil des Bereichs ab; der Client
+warnt dann in der Konsole. <cite>$top</cite> entsprechend hoch wählen.</p>
+</dd>
+</dl>
+<p><strong>Verfügbarkeitsprüfung.</strong> Der Dialog bietet nur Zeitpunkte an, zu denen auch Messwerte
+vorliegen: Tage ohne Daten sind im Kalender ausgegraut, ebenso Uhrzeiten ohne Messwert
+innerhalb des gewählten Tages. Ermittelt wird das über die <cite>Observations</cite> des Dienstes -
+ein <cite>$count</cite> je Tag des angezeigten Monats sowie eine Abfrage der Zeitstempel des gewählten
+Tages.</p>
+<p>Diese Abfragen laufen bewusst nachrangig: Sie werden erst gestartet, nachdem die Karte neu
+gezeichnet wurde, und sind in ihrer Anzahl begrenzt, damit sie die Kartendarstellung nicht
+ausbremsen. Solange eine Prüfung noch läuft, bleibt die Auswahl uneingeschränkt bedienbar.</p>
+</section>
+<section id="viewportfilter">
+<h3><code class="docutils literal notranslate"><span class="pre">viewportFilter</span></code><a class="headerlink" href="#viewportfilter" title="Link to this heading"></a></h3>
+<p>Ergänzt den Dialog um den Abschnitt <cite>Auswählbare Zeiten</cite> mit der Auswahl
+<cite>Alle verfügbaren</cite> / <cite>Nur im Kartenausschnitt verfügbare</cite>.</p>
+<p>Sie steuert, <strong>welche Sensoren bei der Verfügbarkeitsprüfung berücksichtigt werden</strong> - nicht,
+welche Features gezeichnet werden. Mit <cite>Nur im Kartenausschnitt verfügbare</cite> gelten nur die
+Sensoren innerhalb des aktuellen Ausschnitts, so dass ein Zeitpunkt, zu dem ausschließlich
+anderswo gemessen wurde, gar nicht erst auswählbar ist. Die Karte selbst ändert sich dadurch
+nicht, und es wird auch nichts neu geladen.</p>
+<p>Sinnvoll ist die Auswahl nur, wenn sich die Messzeitpunkte der Sensoren tatsächlich
+unterscheiden - sei es durch abweichende Messzeiträume oder dadurch, dass die Sensoren in
+unterschiedlichem Takt messen. Messen alle Sensoren zu denselben Zeitpunkten, bleibt die
+Auswahl wirkungslos und kann weggelassen werden.</p>
+<p>Befindet sich kein Sensor im Ausschnitt, weist der Dialog darauf hin und zeigt weiterhin
+alle verfügbaren Zeiten an, statt die Auswahl zu sperren.</p>
+<dl class="simple">
+<dt>enabled</dt><dd><p><cite>true</cite>, um die Auswahl im Dialog anzubieten. Standard ist <cite>false</cite>.</p>
+</dd>
+<dt>default</dt><dd><p><cite>off</cite> (Standard) oder <cite>viewport</cite> für eine beim Start aktive Einschränkung.</p>
+</dd>
+</dl>
 </section>
 <section id="printtilesize">
 <h3><code class="docutils literal notranslate"><span class="pre">printTileSize</span></code><a class="headerlink" href="#printtilesize" title="Link to this heading"></a></h3>
@@ -681,7 +778,28 @@ gesetzt sein. Die Werte der beiden Attribute müssen identisch sein.</p>
 </dd>
 </dl>
 </dd>
-<dt>refreshInterval</dt><dd><p>Angabe der Abstände (in Sekunden), in denen die Anfrage erneut abgeschickt werden soll. Per Default beträgt dieser Wert 5 Sekunden.</p>
+<dt>refreshInterval</dt><dd><p>Angabe der Abstände (in Sekunden), in denen die Anfrage erneut abgeschickt werden soll. Per Default beträgt dieser Wert 60 Sekunden.</p>
+<p>Sinnvoll ist ein Wert, der zur Messfrequenz der Daten passt: häufiger abzufragen als
+die Daten veröffentlicht werden, liefert nur identische Antworten. Bei einer
+Zeitreihe mit <cite>granularity: PT10M</cite> etwa ist ein Wert von <cite>600</cite> angemessen.</p>
+<p>Die Aktualisierung fragt nur die Messwerte ab, nicht erneut die Geometrien der
+Sensoren - diese ändern sich nicht und machen den Großteil der Antwort aus.</p>
+<p>Ist ein Zeitpunkt in der Vergangenheit gewählt (siehe <cite>timeSeries</cite>), pausiert die
+Aktualisierung, da sich an einem festen Zeitfenster nichts mehr ändert. Sie wird
+fortgesetzt, sobald wieder <cite>Aktuellster Wert</cite> gewählt ist.</p>
+</dd>
+<dt>Zeit-Platzhalter</dt><dd><p>In <cite>filter</cite> und <cite>expand</cite> können die folgenden Platzhalter verwendet werden. Sie werden
+durch den im Dialog gewählten Zeitpunkt ersetzt und sind leer, solange
+<cite>Aktuellster Wert</cite> gewählt ist - dadurch entspricht die Abfrage dann wieder der
+ungefilterten Form.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">{timeFilter}</span></code></dt><dd><p>Die vollständige Bedingung inklusive Semikolon, gedacht für die Verwendung
+innerhalb einer <cite>Observations(…)</cite>-Klausel in <cite>expand</cite>:
+<code class="docutils literal notranslate"><span class="pre">$filter=phenomenonTime</span> <span class="pre">ge</span> <span class="pre">&lt;von&gt;</span> <span class="pre">and</span> <span class="pre">phenomenonTime</span> <span class="pre">lt</span> <span class="pre">&lt;bis&gt;;</span></code></p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">{timeStart}</span></code>, <code class="docutils literal notranslate"><span class="pre">{timeEnd}</span></code></dt><dd><p>Nur die beiden Zeitstempel, für selbst formulierte Bedingungen.</p>
+</dd>
+</dl>
 </dd>
 </dl>
 </div></blockquote>
@@ -693,8 +811,15 @@ gesetzt sein. Die Werte der beiden Attribute müssen identisch sein.</p>
 <span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;https://geoportal.kreis-herford.de/iot&#39;</span>
 <span class="w">      </span><span class="nt">urlParameters</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">filter</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;substringof(&#39;Temperaturmessungen&#39;,</span><span class="nv"> </span><span class="s">name)&quot;</span>
-<span class="w">        </span><span class="nt">expand</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Thing/Locations($filter=properties/kleinraeumig</span><span class="nv"> </span><span class="s">eq</span><span class="nv"> </span><span class="s">null),Sensor,Observations($orderby=phenomenonTime</span><span class="nv"> </span><span class="s">desc;$top=1)&#39;</span>
-<span class="w">      </span><span class="nt">refreshInterval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+<span class="w">        </span><span class="nt">expand</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;Thing/Locations($filter=properties/kleinraeumig</span><span class="nv"> </span><span class="s">eq</span><span class="nv"> </span><span class="s">null),Sensor,Observations({timeFilter}$orderby=phenomenonTime</span><span class="nv"> </span><span class="s">desc;$top=1)&#39;</span>
+<span class="w">      </span><span class="nt">refreshInterval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">600</span>
+<span class="w">    </span><span class="nt">timeSeries</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">granularity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PT10M</span>
+<span class="w">      </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">instant</span>
+<span class="w">      </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latest</span>
+<span class="w">    </span><span class="nt">viewportFilter</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">      </span><span class="nt">default</span><span class="p">:</span><span class="w"> </span><span class="s">&#39;off&#39;</span>
 <span class="w">    </span><span class="nt">style</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">circle-radius</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
 <span class="w">      </span><span class="nt">circle-fill-color</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">204</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">102</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">204</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.2</span><span class="p p-Indicator">]</span>
@@ -729,7 +854,7 @@ gesetzt sein. Die Werte der beiden Attribute müssen identisch sein.</p>
 
   <div role="contentinfo">
     <p>&#169; Copyright 2021, Stadt Bielefeld.
-      <span class="lastupdated">Zuletzt aktualisiert am 2026-11-25.
+      <span class="lastupdated">Zuletzt aktualisiert am 2026-12-14.
       </span></p>
   </div>
 
@@ -745,7 +870,7 @@ gesetzt sein. Die Werte der beiden Attribute müssen identisch sein.</p>
   </div>
   <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: 3.0.1
+    Version: 3.1.0
     <span class="fa fa-caret-down"></span>
   </span>
     <div class="rst-other-versions">
