@@ -1,3 +1,26 @@
+# [3.1.0](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/compare/3.0.1...3.1.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* **featureinfo:** keep FeatureInfo popups inside the viewport on small screens ([bff89be](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/bff89bea17fd4bbec2a6e0bfc6f4e4411807e669))
+* **layers:** read the optional refreshInterval with get() ([f67a706](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/f67a7061b806b42a347ec35f6722d38904dd683d))
+* **timeseries:** scroll the picker dialog inside its height cap ([fb3f18d](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/fb3f18df14cdf2312996e8b6b2d853a6549a7477))
+
+
+### Features
+
+* **layers:** configure time series layers ([9997a2b](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/9997a2b524c8d5862f14d8801216ed84bba0b67e))
+* **layers:** validate and document timeSeries.aggregate ([85d45a5](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/85d45a5d416b8cc809ca2d730abdc06d0571551f))
+* **layerswitcher:** show the time line below the active layer of a singleSelect group ([83ffc3b](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/83ffc3b28e36582db0d6728a05503be30266e5e1))
+* **timeseries:** styles and import for the month grid ([531f64c](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/531f64cda8392d7640d9ed4e6766db0793f2123a))
+* **timeseries:** translate the live and fixed time tooltips ([dab605e](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/dab605ebfe136f73dec6da0bad7327d33e010cb1))
+
+
+### Performance Improvements
+
+* **sta:** set refresh interval from 30s to 10m ([0deb2f8](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/0deb2f8b7da30a3a9f80ba672cb608380f5491cc))
+
 ## [3.0.1](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/compare/3.0.0...3.0.1) (2026-11-25)
 
 
