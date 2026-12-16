@@ -1,6 +1,7 @@
 const path = require('path');
 const webpack = require('webpack');
 const CopyPlugin = require("copy-webpack-plugin");
+const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 const MiniCssExtractPlugin = require("mini-css-extract-plugin");
 const { WebpackManifestPlugin } = require("webpack-manifest-plugin");
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
@@ -8,8 +9,8 @@ const { randomBytes } = require('crypto');
 
 const salt = randomBytes(8).toString('hex');
 
-module.exports  = {
-    devtool: 'eval-source-map',
+module.exports = (env, argv) => ({
+    devtool: argv.mode === 'production' ? false : 'eval-source-map',
     entry: {
         app: {
             import: './munimap/frontend/js/app.js',
@@ -81,7 +82,8 @@ module.exports  = {
                 use: {
                     loader: 'babel-loader',
                     options: {
-                        presets: ['@babel/env']
+                        presets: ['@babel/env'],
+                        plugins: ['angularjs-annotate']
                     }
                 }
             },
@@ -112,6 +114,8 @@ module.exports  = {
         ]
     },
     optimization: {
+        // '...' keeps the default JS minimizer (Terser); CSS is only minified in production
+        minimizer: ['...', new CssMinimizerPlugin()],
         splitChunks: {
             cacheGroups: {
                 defaultVendors: {
@@ -160,4 +164,4 @@ module.exports  = {
             ],
         })
     ]
-};
+});
