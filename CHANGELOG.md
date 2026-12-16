@@ -1,3 +1,10 @@
+## [3.1.1](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/compare/3.1.0...3.1.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* bump OpenLayers version to 10.11.0 ([aa099ea](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/commit/aa099ea2acb763b9c02a13dc227a83544b86e67e))
+
 # [3.1.0](https://github.com/stadt-bielefeld/bielefeldGEOCLIENT/compare/3.0.1...3.1.0) (2026-12-14)
 
 
