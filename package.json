@@ -38,7 +38,7 @@
     "feiertagejs": "^1.2.2",
     "jquery": "^3.6.0",
     "ngstorage": "^0.3.11",
-    "ol": "^10.2.1",
+    "ol": "^10.11.0",
     "ol-ext": "^4.0.24",
     "proj4": "^2.4.4",
     "spectrum-colorpicker": "^1.8.0"
