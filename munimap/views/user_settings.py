@@ -26,10 +26,22 @@ from munimap.forms.project_settings import ProjectSettingsForm
 from munimap.model import ProjectSettings
 from munimap.views.user import user
 
+UMLAUTS = str.maketrans({'ä': 'a', 'ö': 'o', 'ü': 'u', 'ß': 'ss'})
+
+
+def project_sort_key(project):
+    """Alphabetical by title, umlauts with their base letters; missing configs last."""
+    name, config = project
+    if config is None:
+        return (1, name.casefold())
+    return (0, config['app']['title'].casefold().translate(UMLAUTS))
+
+
 @user.route("/projects", methods=["GET", "POST"])
 @login_required
 def projects():
     projects = [(p.name, load_app_config(p.name, without_404=True)) for p in current_user.projects]
+    projects.sort(key=project_sort_key)
     is_admin = check_group_permission(
         current_app.config.get('ADMIN_GROUPS')
     )

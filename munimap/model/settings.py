@@ -52,7 +52,7 @@ class ProjectSettings(db.Model):
     user = db.relationship(
         'MBUser',
         secondary=project_settings_user,
-        backref='project_settings'
+        backref=db.backref('project_settings', order_by='ProjectSettings.id')
     )
     def __init__(self, name, project, settings):
         self.name = name
